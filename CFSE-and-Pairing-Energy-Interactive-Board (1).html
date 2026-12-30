@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Aasia Khawar"><meta name="copyright" content="© 2026 Aasia Khawar. All rights reserved."><title>CFSE and Pairing Energy – Interactive Board</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#f1f5f9;color:#1e293b;line-height:1.55}
+header{background:linear-gradient(130deg,#0f766e,#2563eb,#7c3aed);color:#fff;text-align:center;padding:26px 14px}header h1{margin:4px 0;font-size:2em}
+nav{position:sticky;top:0;z-index:9;background:#fff;box-shadow:0 2px 8px #0003;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px}
+nav a{color:#fff;text-decoration:none;padding:6px 12px;border-radius:18px;font-size:.84em;font-weight:600}
+main{max-width:1000px;margin:auto;padding:14px}section{background:#fff;border-radius:16px;padding:20px 22px;margin:18px 0;box-shadow:0 4px 14px #0001;border-top:6px solid #2563eb}
+h2{margin-top:0}.box{border-radius:12px;padding:10px 14px;margin:10px 0}.def{background:#eff6ff;border-left:6px solid #2563eb}.ok{background:#dcfce7;border-left:6px solid #16a34a}.key{background:#fef3c7;border-left:6px solid #f59e0b}.warn{background:#fee2e2;border-left:6px solid #dc2626}
+canvas{background:#0f172a;border-radius:12px;max-width:100%;width:100%;display:block}
+button{background:#2563eb;color:#fff;border:0;padding:8px 16px;border-radius:20px;font-weight:600;cursor:pointer;margin:3px;transition:transform .15s}button:hover{filter:brightness(1.15);transform:translateY(-1px)}
+button.alt{background:#fff;color:#1e293b;border:2px solid #93c5fd}button.alt.on{background:#2563eb;color:#fff}button:disabled{opacity:.5;cursor:default}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}.ctrl label{font-weight:600;font-size:.9em}input[type=range]{vertical-align:middle;width:150px}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#dbeafe}
+.chip{display:inline-block;padding:2px 10px;border-radius:12px;color:#fff;font-weight:700;font-size:.85em;margin:2px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}.row>*{flex:1 1 300px}
+.species{font-size:1.5em;font-family:Georgia,serif;text-align:center;padding:14px;border-radius:12px;background:#f8fafc;border:2px solid #cbd5e1;margin:8px 0;min-height:70px}
+.big{font-size:1.3em;font-weight:800}.res{padding:10px 14px;border-radius:12px;margin-top:8px;animation:pop .5s}@keyframes pop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.steps{display:flex;flex-wrap:wrap;gap:10px}.steps .st{flex:1 1 170px;background:#fff;border-radius:14px;padding:12px;box-shadow:0 3px 10px #0002;border-top:6px solid #2563eb;opacity:0;transform:translateY(18px);animation:in .7s forwards}
+.steps .st:nth-child(2){animation-delay:.15s;border-color:#16a34a}.steps .st:nth-child(3){animation-delay:.3s;border-color:#f59e0b}.steps .st:nth-child(4){animation-delay:.45s;border-color:#dc2626}.steps .st:nth-child(5){animation-delay:.6s;border-color:#7c3aed}@keyframes in{to{opacity:1;transform:none}}
+.steps .n{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:#2563eb;color:#fff;font-weight:700;margin-right:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.flip{perspective:900px;height:170px;cursor:pointer}.fi{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}.flip.f .fi{transform:rotateY(180deg)}
+.fa,.fb{position:absolute;inset:0;border-radius:14px;padding:14px;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center}.fa{background:#dbeafe;border:3px solid #2563eb;font-size:1.15em;font-weight:700;text-align:center}.fb{background:#dcfce7;border:3px solid #16a34a;transform:rotateY(180deg);font-size:.93em}
+.q{border:2px solid #bfdbfe;border-radius:12px;padding:12px 16px;margin:12px 0;background:#f8fbff}.q button.alt.good{background:#16a34a;color:#fff;border-color:#16a34a}.q button.alt.bad{background:#dc2626;color:#fff;border-color:#dc2626;animation:shake .4s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pbar{height:16px;border-radius:9px;background:#e2e8f0;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f97316,#22c55e);transition:width .5s}
+.conf{position:fixed;top:-20px;font-size:22px;z-index:99;pointer-events:none;animation:fall 2.4s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+.fade{opacity:0;transform:translateY(18px);transition:all .8s}.fade.in{opacity:1;transform:none}
+@media print{nav,button{display:none}}@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+.mk{list-style:none;padding:0;margin:10px 0}.mk li{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;margin:6px 0;border-radius:10px;background:#fff;border:2px solid #e2e8f0;transition:all .4s}
+.mk li input{margin-top:5px;width:18px;height:18px}.mk li .ic{width:26px;text-align:center;font-weight:900}.mk li.pend{opacity:.35}.mk li.pend .ex{display:none}.mk li.shown{background:#eff6ff;border-color:#2563eb;animation:slide .5s}
+.mk li.hit{background:#dcfce7;border-color:#16a34a}.mk li.miss{background:#fee2e2;border-color:#dc2626}.mk li.hit .ic,.mk li.miss .ic{animation:bounce .6s}.mk .tk{font-size:.8em;opacity:.65}
+@keyframes slide{from{transform:translateX(-14px);opacity:.3}to{transform:none;opacity:1}}@keyframes bounce{0%{transform:scale(.2)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+.score{font-size:1.1em;font-weight:700;margin:8px 0}.pen{display:inline-block;animation:pw .6s infinite alternate}@keyframes pw{to{transform:rotate(-20deg) translateX(6px)}}
+.work{border:3px dashed #f59e0b;border-radius:12px;padding:10px;text-align:center;background:#fffbeb;color:#92400e;cursor:pointer;margin:8px 0;outline:none}.work.over{background:#fef3c7}.work img{max-width:100%;display:block;margin:6px auto;border:1px solid #cbd5e1;border-radius:8px}.work button{background:#dc2626}
+textarea.ans{width:100%;font:15px Segoe UI,Arial;border:1px solid #fcd34d;border-radius:8px;padding:6px;background:repeating-linear-gradient(#fff,#fff 27px,#bfdbfe 28px);line-height:28px}
+.qbox{border:2px solid #fda4af;border-radius:14px;padding:12px 16px;margin:14px 0;background:#fff7f8}.qtxt{background:#fff1f2;border-left:6px solid #be123c;border-radius:8px;padding:10px 14px;margin:8px 0}
+.ck{display:flex;gap:10px;align-items:center;padding:8px 12px;margin:5px 0;border-radius:10px;background:#f8fafc;border:2px solid #e2e8f0;cursor:pointer;transition:all .3s}.ck.on{background:#dcfce7;border-color:#16a34a}.ck input{width:20px;height:20px}
+svg.aa{background:#fff;border:2px solid #e2e8f0;border-radius:12px;width:100%;max-width:240px}
+
+.lbar{position:sticky;top:0;z-index:10;background:#0f172a;color:#fff;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px;box-shadow:0 2px 8px #0005}
+.lbar button{background:#334155;margin:0;padding:6px 12px;font-size:.85em}.lbar button.on{background:#7c3aed}.lbar .tm{font-weight:800;font-size:1.1em;min-width:70px;text-align:center}
+.tnote{background:#ecfeff;border-left:6px solid #0891b2;border-radius:10px;padding:10px 14px;margin:10px 0}body.nonotes .tnote{display:none}
+body.present main{max-width:1200px;font-size:1.15em}body.present .box,body.present td,body.present th{font-size:1.05em}
+.obj li{margin:4px 0}.tag2{display:inline-block;background:#0891b2;color:#fff;border-radius:10px;padding:1px 10px;font-size:.8em;margin-right:6px}
+canvas{background:#0f172a}.exb{}
+</style></head><body><header><div style="opacity:.9">Beyond the IB syllabus · Crystal field theory · Designed by Teacher Aasia Khawar</div><h1>🧲 CFSE and Pairing Energy: Interactive Board</h1><div>d-orbital splitting · filling electrons · pairing energy P · total energy · high spin or low spin</div><div class="by" style="display:inline-block;margin-top:10px;background:rgba(255,255,255,.2);padding:6px 14px;border-radius:99px;font-weight:700">💬 Question credit: Miss Shalini</div></header>
+<div class="lbar"><span>Go to:</span><button onclick="go('C0')">Big picture</button><button onclick="go('C1')">1 Splitting</button><button onclick="go('C2')">2 Pairing energy</button><button onclick="go('C3')">3 Crossover</button><button onclick="go('C4')">4 Tables</button><button onclick="go('C5')">5 Practice</button></div>
+<main>
+<section id="C0" class="fade in" style="border-color:#7c3aed"><h2 style="color:#7c3aed">🎯 The big picture: answering the question</h2>
+<div class="box warn"><b>Not an IB curriculum topic.</b> IB Chemistry covers d-orbital splitting qualitatively. Calculating CFSE and pairing energies is university inorganic chemistry. This board explains it from the beginning.</div>
+<div class="row"><div class="box def"><b>Crystal field stabilisation energy (CFSE)</b> is the energy gained because electrons sit in the <b>lower</b> d orbitals. For an octahedral complex:<br><b>CFSE = (−0.4 × n<sub>t2g</sub> + 0.6 × n<sub>eg</sub>) Δ<sub>o</sub></b><br>By itself, CFSE does <b>not</b> contain the pairing energy.</div>
+<div class="box key"><b>Pairing energy, P</b> is the energy <b>cost</b> of putting two electrons in the same orbital. So the <b>total energy</b> that decides the spin state is:<br><b>E = CFSE + (number of pairs) × P</b><br>The complex takes whichever arrangement (high spin or low spin) has the <b>lower E</b>.</div></div>
+<div class="box ok"><b>So yes: the answer to the question is "it depends on how you define CFSE".</b> Strictly, CFSE is just the Δ<sub>o</sub> term. Many textbooks add the pairing term and call it the <b>net</b> stabilisation. Both approaches give the same decision: <b>low spin if Δ<sub>o</sub> &gt; P, high spin if Δ<sub>o</sub> &lt; P</b>.</div>
+<div class="box ok"><b>Is there a formula for P?</b> Not a simple one you can apply. P is an <b>empirical parameter</b> taken from atomic spectra and tabulated for each ion. Theoretically P = Π<sub>c</sub> + Π<sub>e</sub>, a Coulomb repulsion term plus the loss of an exchange (parallel-spin) stabilisation term. In calculations P is normally <b>given</b> (section 2 has typical values).</div>
+<div class="box key"><b>Question credit:</b> this board answers a question asked by <b>Miss Shalini</b>: whether CFSE depends on the pairing energy, and how to calculate pairing energy and total CFSE. Thank you for the great question!</div><div class="tnote"><b>Teaching order:</b> sections 1 to 3 build the idea; section 5 gives practice questions with answers.</div></section>
+
+<section id="C1" class="fade in" style="border-color:#2563eb"><h2 style="color:#2563eb">1 · Splitting and filling: watch the electrons go in</h2>
+<div class="ctrl"><label>Geometry <select id="sG"><option value="o">Octahedral</option><option value="t">Tetrahedral</option></select></label><label>d electrons, n <input type="range" id="sN" min="1" max="10" value="6"></label><b id="sNv">d⁶</b><label>Spin state <select id="sM"><option value="auto">Let the energies decide</option><option value="hs">High spin</option><option value="ls">Low spin</option></select></label><label>Pairs counted <select id="sC"><option value="A">All pairs (textbook table style)</option><option value="B">Extra pairs only (compared with free ion)</option></select></label></div>
+<div class="ctrl"><label>Δ<sub>o</sub> (cm⁻¹) <input type="range" id="sD" min="2000" max="40000" step="100" value="10400" style="width:260px"></label><b id="sDv"></b><label>P (cm⁻¹) <input type="range" id="sP" min="8000" max="32000" step="100" value="17600" style="width:220px"></label><b id="sPv"></b></div>
+<div class="ctrl"><label>Real examples <select id="sPre"><option value="">Choose…</option><option value="6,10400,17600">[Fe(H₂O)₆]²⁺ (d⁶): Δo 10,400; P 17,600</option><option value="6,33000,17600">[Fe(CN)₆]⁴⁻ (d⁶): Δo 33,000; P 17,600</option><option value="4,13900,23500">[Cr(H₂O)₆]²⁺ (d⁴): Δo 13,900; P 23,500</option><option value="5,7800,25500">[Mn(H₂O)₆]²⁺ (d⁵): Δo 7,800; P 25,500</option></select></label><button id="sRe">▶ Replay filling</button></div>
+<canvas id="split" width="900" height="520"></canvas><div id="sRes" class="box ok"></div>
+<div class="tnote"><b>Ask:</b> "Move Δo up and down. At what value does the arrangement switch? What do you notice about P?"</div></section>
+
+<section id="C2" class="fade in" style="border-color:#dc2626"><h2 style="color:#dc2626">2 · What is pairing energy, and where does P come from?</h2>
+<div class="box def">Two things make pairing electrons costly: (1) <b>Coulomb repulsion</b> (Π<sub>c</sub>): two electrons in the same orbital are close and repel; (2) <b>loss of exchange energy</b> (Π<sub>e</sub>): electrons with parallel spins in different orbitals lower the energy, and pairing destroys some of those parallel-spin interactions. <b>P = Π<sub>c</sub> + Π<sub>e</sub></b>.</div>
+<canvas id="pair" width="900" height="360"></canvas><div class="box key">The values are for <b>free ions</b> from experiment (Orgel, as tabulated in Huheey). In real complexes P is about <b>15–30% smaller</b>. For calculations, use the value your question gives.</div>
+<h3>Counting the lost exchange interactions</h3>
+<div class="ctrl"><label>d electrons <input type="range" id="eN" min="4" max="7" value="6"></label><b id="eNv">d⁶</b></div><canvas id="exch" width="900" height="330"></canvas><div id="exT" class="box ok"></div></section>
+
+<section id="C3" class="fade in" style="border-color:#16a34a"><h2 style="color:#16a34a">3 · Crossover: when does high spin become low spin?</h2>
+<p>The graph plots the total energy E (CFSE + pairing) of the high-spin and low-spin arrangements for an octahedral d<sup>n</sup> ion. The lower line is the one the complex adopts.</p>
+<div class="ctrl"><label>d electrons <input type="range" id="xN" min="4" max="7" value="6"></label><b id="xNv">d⁶</b><label>P (cm⁻¹) <input type="range" id="xP" min="10000" max="30000" step="100" value="17600" style="width:240px"></label><b id="xPv"></b><label>Δo (cm⁻¹) <input type="range" id="xD" min="2000" max="40000" step="100" value="10400" style="width:240px"></label></div>
+<canvas id="cross" width="900" height="400"></canvas><div id="xT" class="box ok"></div></section>
+
+<section id="C4" class="fade in" style="border-color:#d97706"><h2 style="color:#d97706">4 · Reference table: octahedral d<sup>n</sup></h2>
+<p>E is written as (coefficient) Δ<sub>o</sub> + (number of pairs) P. "All pairs" counts every pair; "extra" counts only the pairs beyond the free-ion (spherical field) arrangement.</p><div id="tab"></div>
+<div class="box key"><b>Tetrahedral complexes:</b> Δ<sub>t</sub> = 4/9 Δ<sub>o</sub> and CFSE = (−0.6 n<sub>e</sub> + 0.4 n<sub>t2</sub>) Δ<sub>t</sub>. The splitting is small, so tetrahedral complexes are almost always <b>high spin</b>.</div></section>
+
+<section id="C5" class="fade in" style="border-color:#475569"><h2 style="color:#475569">5 · Practice with answers</h2><div id="qs"></div><h3>Quick check</h3><div id="quiz"></div><div class="big" id="qscore"></div>
+<div class="box warn" style="font-size:.9em">Pairing energies in section 2 are the Orgel values for free ions (cm⁻¹): Cr²⁺ 20,425; Mn²⁺ 23,825; Fe²⁺ 19,150; Co³⁺ 23,625; Co²⁺ 20,800. Δo and P in the real examples in section 1 are typical textbook values.</div></section>
+</main>
+<footer style="max-width:1000px;margin:20px auto;padding:14px 18px;text-align:center;font-size:.85em;color:#475569;border-top:2px solid #cbd5e1">© 2026 Aasia Khawar. All rights reserved. Original explanations and design. Question credit: Miss Shalini. No part may be copied, redistributed, sold or republished without written permission.</footer>
+<script>
+
+const $=id=>document.getElementById(id);
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in')}),{threshold:.05});document.querySelectorAll('.fade').forEach(s=>io.observe(s));
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2};
+function confetti(){if(RM)return;for(let k=0;k<26;k++){const c=document.createElement('div');c.className='conf';c.textContent=['🎉','⭐','✨','🎊'][k%4];c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*.8+'s';document.body.append(c);setTimeout(()=>c.remove(),3500)}}
+const AA={
+ lys:{n:'Lysine',tag:'A',M:146,col:'#3b82f6',g:[['a',2.18],['b',8.95],['b',10.53]]},
+ gly:{n:'Glycine',tag:'B',M:75,col:'#22c55e',g:[['a',2.34],['b',9.60]]},
+ glu:{n:'Glutamic acid',tag:'C',M:147,col:'#ef4444',g:[['a',2.19],['a',4.25],['b',9.67]]}};
+function net(k,pH){return AA[k].g.reduce((s,g)=>s+(g[0]=='b'?1/(1+Math.pow(10,pH-g[1])):-1/(1+Math.pow(10,g[1]-pH))),0)}
+function pI(k){let lo=0,hi=14;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(net(k,m)>0)lo=m;else hi=m}return(lo+hi)/2}
+const fmt=q=>(q>0.005?'+':q<-0.005?'−':'')+Math.abs(q).toFixed(2);
+const sgn=q=>Math.abs(q)<0.15?0:q>0?1:-1;
+function dirText(q,rev){const s=sgn(q);if(!s)return 'stays near the origin';const toCathode=s>0;return 'moves towards the '+(toCathode?'negative electrode (cathode)':'positive electrode (anode)')}
+function rr(g,x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
+function glow(g,x,y,r,col,al){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'#0000');g.globalAlpha=al;g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.globalAlpha=1}
+function lab(g,t,x,y,c,s,al){g.globalAlpha=al==null?1:al;g.fillStyle=c||'#e2e8f0';g.font='bold '+(s||13)+'px Segoe UI,Arial';g.textAlign='center';g.fillText(t,x,y);g.textAlign='left';g.globalAlpha=1}
+const DPR=Math.min(devicePixelRatio||1,2),ANIMS=[];
+function reg(id,draw){const c=$(id),w=c.width,h=c.height;c.width=w*DPR;c.height=h*DPR;const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);const a={g,w,h,draw,vis:true,t:0};new IntersectionObserver(e=>a.vis=e[0].isIntersecting).observe(c);ANIMS.push(a)}
+(function f(){ANIMS.forEach(a=>{if(!a.vis)return;a.t++;a.g.clearRect(0,0,a.w,a.h);a.draw(a.g,a.t,a.w,a.h)});requestAnimationFrame(f)})();
+
+
+const bgd=(g,W,H)=>{const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'#0f172a');q.addColorStop(1,'#1e293b');g.fillStyle=q;g.fillRect(0,0,W,H)};
+function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'})}
+const lerp=(a,b,t)=>a+(b-a)*t,fm2=n=>(Math.round(n)||0).toLocaleString('en-GB'),SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹',dn=n=>'d'+String(n).replace(/\d/g,x=>SUPD[x]);
+/* occupancy model: orbital order [low x3 or x2 , high ...] */
+function occ(n,spin,geom){const up=[0,0,0,0,0],dw=[0,0,0,0,0],ord=[];const put=(o,s)=>{if(s=='u')up[o]=1;else dw[o]=1;ord.push([o,s])};
+ if(spin=='hs'||geom=='t'){for(let i=0;i<Math.min(n,5);i++)put(i,'u');for(let i=0;i<n-5;i++)put(i,'d')}
+ else{let r=n;const a=Math.min(r,3);for(let i=0;i<a;i++)put(i,'u');r-=a;const b=Math.min(r,3);for(let i=0;i<b;i++)put(i,'d');r-=b;const c=Math.min(r,2);for(let i=0;i<c;i++)put(3+i,'u');r-=c;for(let i=0;i<r;i++)put(3+i,'d')}
+ return{up,dw,ord}}
+function energy(n,spin,geom,Do,P,conv){const o=occ(n,spin,geom),cnt=i=>o.up[i]+o.dw[i];let low,high,coef;
+ if(geom=='o'){low=cnt(0)+cnt(1)+cnt(2);high=cnt(3)+cnt(4);coef=-0.4*low+0.6*high}else{low=cnt(0)+cnt(1);high=cnt(2)+cnt(3)+cnt(4);coef=(-0.6*low+0.4*high)*(4/9)}
+ const pairs=[0,1,2,3,4].filter(i=>o.up[i]&&o.dw[i]).length,pc=conv=='A'?pairs:Math.max(0,pairs-Math.max(0,n-5)),unp=n-2*pairs;
+ return{o,low,high,coef,pairs,pc,E:coef*Do+pc*P,unp,cfse:coef*Do}}
+/* ---- section 1 ---- */
+let sT=0;const sg=id=>$(id);
+['sG','sN','sM','sD','sP','sC'].forEach(i=>sg(i).oninput=sg(i).onchange=()=>{sT=0});$('sRe').onclick=()=>{sT=0};
+$('sPre').onchange=()=>{const v=$('sPre').value;if(!v)return;const [n,d,p]=v.split(',').map(Number);$('sN').value=n;$('sD').value=d;$('sP').value=p;$('sG').value='o';$('sM').value='auto';sT=0};
+reg('split',(g,t,W,H)=>{bgd(g,W,H);sT++;const geom=$('sG').value,n=+$('sN').value,Do=+$('sD').value,P=+$('sP').value,conv=$('sC').value;$('sNv').textContent=dn(n);$('sDv').textContent=fm2(Do);$('sPv').textContent=fm2(P);
+ const hs=energy(n,'hs',geom,Do,P,conv),ls=energy(n,'ls',geom,Do,P,conv);let mode=$('sM').value;const same=hs.E==ls.E&&hs.pairs==ls.pairs&&hs.low==ls.low;if(mode=='auto')mode=(ls.E<hs.E-1e-9)?'ls':'hs';const R=mode=='hs'?hs:ls,sp=geom=='o'?(same?'(only one arrangement possible)':(mode=='hs'?'HIGH SPIN':'LOW SPIN')):'HIGH SPIN (tetrahedral)';
+ const gap=Do/40000*230,by=430,top=by-gap,ctr=by-gap*0.4;lab(g,(geom=='o'?'Octahedral':'Tetrahedral')+' '+dn(n)+': '+sp,300,26,'#fde047',16);
+ g.strokeStyle='#64748b';g.setLineDash([6,5]);g.lineWidth=2;g.beginPath();g.moveTo(40,geom=='o'?by-gap*0.6:by-gap*0.4);g.lineTo(560,geom=='o'?by-gap*0.6:by-gap*0.4);g.stroke();g.setLineDash([]);lab(g,'average energy of the five d orbitals',130,(geom=='o'?by-gap*0.6:by-gap*0.4)-8,'#94a3b8',11);
+ const lowN=geom=='o'?3:2,xs=[];const lowX=geom=='o'?[110,200,290]:[155,245],highX=geom=='o'?[155,245]:[110,200,290];const ys=[];const pos=[];
+ // bottom row = low set
+ for(let i=0;i<5;i++){if(i<lowN){pos[i]=[lowX[i],by,geom=='o'?'t2g':'e']}else{pos[i]=[highX[i-lowN],top,geom=='o'?'eg':'t2']}}
+ [...pos].forEach(p=>{g.strokeStyle='#e2e8f0';g.lineWidth=4;g.beginPath();g.moveTo(p[0]-32,p[1]);g.lineTo(p[0]+32,p[1]);g.stroke()});
+ lab(g,geom=='o'?'t2g':'e',60,by+4,'#7dd3fc',13);lab(g,geom=='o'?'eg':'t2',60,top+4,'#fdba74',13);
+ arrowV(g,340,by,340,top,'#fde047');lab(g,geom=='o'?'Δo':'Δt',372,(by+top)/2+4,'#fde047',16);
+ const shown=Math.min(R.o.ord.length,Math.floor(sT/18));R.o.ord.forEach((e,k)=>{if(k>=shown)return;const p=pos[e[0]],x=p[0]+(e[1]=='u'?-10:10),y=p[1];const col=(e[1]=='d')?'#f87171':'#4ade80';g.strokeStyle=col;g.fillStyle=col;g.lineWidth=3;g.beginPath();g.moveTo(x,y+(e[1]=='u'?16:-16));g.lineTo(x,y+(e[1]=='u'?-16:16));g.stroke();g.beginPath();g.moveTo(x,y+(e[1]=='u'?-20:20));g.lineTo(x-6,y+(e[1]=='u'?-10:10));g.lineTo(x+6,y+(e[1]=='u'?-10:10));g.fill();if(k==shown-1&&sT%18<12)glow(g,x,y,26,'#fde047',.5)});
+ lab(g,'Hund: one electron in each orbital first; pairing only when needed',300,by+50,'#94a3b8',12);
+ // energy bars
+ const base=330,sc=Math.max(Math.abs(hs.E),Math.abs(ls.E),1);const bx=640,bw=70,hmax=170,val=v=>Math.max(-hmax,Math.min(hmax,-v/Math.max(sc,25000)*hmax));
+ lab(g,'total energy E (lower = more stable)',720,60,'#cbd5e1',13);g.strokeStyle='#94a3b8';g.lineWidth=2;g.beginPath();g.moveTo(590,base);g.lineTo(870,base);g.stroke();
+ [[hs,'high spin','#fb923c'],[ls,'low spin','#38bdf8']].forEach(([r,nm,c],i)=>{const x=bx+i*110,v=val(r.E),chosen=(r===R);g.fillStyle=c;g.globalAlpha=chosen?1:.4;if(v>=0)g.fillRect(x,base-v,bw,v);else g.fillRect(x,base,bw,-v);g.globalAlpha=1;lab(g,nm,x+bw/2,base+(v>=0?18:-(-v)-8)+0,'#e2e8f0',12);lab(g,fm2(r.E),x+bw/2,base-(v>=0?v+8:-(v)-0)+(v>=0?0:0)-(v<0?-26:0),'#fde047',12);if(chosen)lab(g,'✔ lower E',x+bw/2,base+(v>=0?34:-v+46),'#4ade80',12)});
+ lab(g,'bars above the line = net stabilisation, below = net destabilisation',730,base+80,'#94a3b8',10);
+ const cf=r=>'('+(geom=='o'?'−0.4 × '+r.low+' + 0.6 × '+r.high:'−0.6 × '+r.low+' + 0.4 × '+r.high)+')'+(geom=='o'?' Δo':' Δt');
+ const line=(r,nm)=>'<b>'+nm+':</b> '+(geom=='o'?'t2g<sup>'+r.low+'</sup> eg<sup>'+r.high+'</sup>':'e<sup>'+r.low+'</sup> t2<sup>'+r.high+'</sup>')+' → CFSE = '+cf(r)+' = <b>'+r.coef.toFixed(2)+' '+(geom=='o'?'Δo':'Δo (Δt = 4/9 Δo)')+'</b> = '+fm2(r.cfse)+' cm⁻¹; pairs counted = '+r.pc+' → pairing = '+r.pc+' × '+fm2(P)+' = '+fm2(r.pc*P)+' cm⁻¹; <b>E = '+fm2(r.E)+' cm⁻¹</b>; unpaired electrons = '+r.unp;
+ $('sRes').innerHTML=(same?line(hs,'Only one arrangement'):line(hs,'High spin')+'<br>'+line(ls,'Low spin')+'<br><b>Decision:</b> '+(ls.E<hs.E?'low spin has the lower E':'high spin has the lower E')+' (compare Δo = '+fm2(Do)+' with P = '+fm2(P)+': '+(Do>P?'Δo &gt; P → low spin':'Δo &lt; P → high spin')+').')+'<br><b>Spin-only magnetic moment</b> of the chosen arrangement: μ = √(n(n+2)) = '+Math.sqrt(R.unp*(R.unp+2)).toFixed(2)+' BM.'});
+function arrowV(g,x1,y1,x2,y2,c){g.strokeStyle=c;g.fillStyle=c;g.lineWidth=3;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2+8);g.stroke();g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-7,y2+14);g.lineTo(x2+7,y2+14);g.fill();g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-7,y1-14);g.lineTo(x1+7,y1-14);g.fill()}
+/* ---- section 2 ---- */
+const PAIRS=[['Cr²⁺ (d⁴)',5950,14475],['Mn²⁺ (d⁵)',7610,16215],['Fe²⁺ (d⁶)',7460,11690],['Co³⁺ (d⁶)',9450,14175],['Co²⁺ (d⁷)',8400,12400]];
+reg('pair',(g,t,W,H)=>{bgd(g,W,H);lab(g,'Pairing energy P = Πc + Πe for free ions (cm⁻¹)',W/2,24,'#fde047',15);const ox=100,oy=290,w=700,h=220,sc=h/26000;g.strokeStyle='#94a3b8';g.lineWidth=2;g.beginPath();g.moveTo(ox,oy-h-10);g.lineTo(ox,oy);g.lineTo(ox+w,oy);g.stroke();
+ PAIRS.forEach((p,i)=>{const x=ox+30+i*135,a=Math.min(1,Math.max(0,(t/60-i*.15)));const hc=p[1]*sc*a,he=p[2]*sc*a;g.fillStyle='#38bdf8';g.fillRect(x,oy-hc,80,hc);g.fillStyle='#fb923c';g.fillRect(x,oy-hc-he,80,he);lab(g,p[0],x+40,oy+20,'#e2e8f0',13);if(a>.95){lab(g,'Πc '+fm2(p[1]),x+40,oy-hc/2+4,'#0f172a',12);lab(g,'Πe '+fm2(p[2]),x+40,oy-hc-he/2+4,'#0f172a',12);lab(g,'P = '+fm2(p[1]+p[2]),x+40,oy-hc-he-8,'#fde047',13)}});
+ lab(g,'■ Coulomb repulsion Πc',ox+120,oy+44,'#7dd3fc',12);lab(g,'■ loss of exchange energy Πe',ox+330,oy+44,'#fdba74',12)});
+$('eN').oninput=()=>{};
+reg('exch',(g,t,W,H)=>{bgd(g,W,H);const n=+$('eN').value;$('eNv').textContent=dn(n);const rows=[['High spin',occ(n,'hs','o'),120],['Low spin',occ(n,'ls','o'),560]];const res=[];
+ rows.forEach(([nm,o,x0])=>{lab(g,nm,x0+120,40,'#fde047',15);const pos=[0,1,2,3,4].map(i=>[x0+i*50+(i>2?30:0),i<3?220:150]);pos.forEach((p,i)=>{g.strokeStyle='#e2e8f0';g.lineWidth=3;g.beginPath();g.moveTo(p[0]-18,p[1]);g.lineTo(p[0]+18,p[1]);g.stroke()});const ups=[],dws=[];pos.forEach((p,i)=>{if(o.up[i]){ups.push([p[0]-6,p[1]-14]);g.strokeStyle='#4ade80';g.lineWidth=3;g.beginPath();g.moveTo(p[0]-6,p[1]+6);g.lineTo(p[0]-6,p[1]-16);g.stroke()}if(o.dw[i]){dws.push([p[0]+6,p[1]-14]);g.strokeStyle='#f87171';g.lineWidth=3;g.beginPath();g.moveTo(p[0]+6,p[1]-16);g.lineTo(p[0]+6,p[1]+6);g.stroke()}});
+  [[ups,'#4ade80'],[dws,'#f87171']].forEach(([arr,c])=>{for(let a=0;a<arr.length;a++)for(let b=a+1;b<arr.length;b++){g.strokeStyle=c;g.globalAlpha=.35+.25*Math.sin(t/12);g.lineWidth=1.5;g.beginPath();g.moveTo(arr[a][0],arr[a][1]);g.quadraticCurveTo((arr[a][0]+arr[b][0])/2,Math.min(arr[a][1],arr[b][1])-30-4*Math.abs(a-b),arr[b][0],arr[b][1]);g.stroke();g.globalAlpha=1}});
+  const cnt=ups.length*(ups.length-1)/2+dws.length*(dws.length-1)/2;res.push(cnt);lab(g,'parallel-spin pairs: '+cnt,x0+110,300,'#e2e8f0',14)});
+ $('exT').innerHTML='<b>'+dn(n)+':</b> high spin has <b>'+res[0]+'</b> parallel-spin (exchange) pairs; low spin has <b>'+res[1]+'</b>. Going to low spin <b>loses '+(res[0]-res[1])+'</b> exchange stabilisations. That loss, plus the extra Coulomb repulsion of the new pairs, makes up the pairing energy. (Pairs of parallel spins = ½ n↑(n↑ − 1) + ½ n↓(n↓ − 1).)'});
+/* ---- section 3 crossover ---- */
+reg('cross',(g,t,W,H)=>{bgd(g,W,H);const n=+$('xN').value,P=+$('xP').value,Dcur=+$('xD').value;$('xNv').textContent=dn(n);$('xPv').textContent=fm2(P);const ox=90,oy=340,w=740,h=250,Dm=40000;
+ const eH=D=>energy(n,'hs','o',D,P,'B').E,eL=D=>energy(n,'ls','o',D,P,'B').E;let lo=1e9,hi=-1e9;for(let D=0;D<=Dm;D+=1000){[eH(D),eL(D)].forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)})}const Y=v=>oy-(v-lo)/(hi-lo)*h,X=D=>ox+D/Dm*w;
+ g.strokeStyle='#94a3b8';g.lineWidth=2;g.beginPath();g.moveTo(ox,oy-h-10);g.lineTo(ox,oy);g.lineTo(ox+w,oy);g.stroke();lab(g,'Δo / cm⁻¹',ox+w/2,oy+34,'#cbd5e1',13);for(let D=0;D<=Dm;D+=10000)lab(g,fm2(D),X(D),oy+18,'#cbd5e1',11);lab(g,'energy E (higher up = less stable)',ox+120,oy-h-18,'#cbd5e1',12);
+ [[eH,'#fb923c','high spin'],[eL,'#38bdf8','low spin']].forEach(([f,c,nm])=>{g.strokeStyle=c;g.lineWidth=4;g.beginPath();for(let D=0;D<=Dm;D+=500){const x=X(D),y=Y(f(D));D?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();lab(g,nm,X(Dm)-50,Y(f(Dm))-8,c,13)});
+ const hsE=energy(n,'hs','o',1,P,'B'),lsE=energy(n,'ls','o',1,P,'B'),same=hsE.pc==lsE.pc&&hsE.coef==lsE.coef;
+ if(!same){const extra=lsE.pc-hsE.pc,dc=lsE.coef-hsE.coef,Dx=-extra*P/dc;if(Dx>0&&Dx<Dm){g.strokeStyle='#4ade80';g.setLineDash([6,5]);g.beginPath();g.moveTo(X(Dx),oy);g.lineTo(X(Dx),oy-h);g.stroke();g.setLineDash([]);glow(g,X(Dx),Y(eH(Dx)),20,'#4ade80',.7);lab(g,'crossover: Δo = '+fm2(Dx),X(Dx),oy-h-2,'#4ade80',13)}}
+ g.strokeStyle='#fde047';g.lineWidth=2;g.beginPath();g.moveTo(X(Dcur),oy);g.lineTo(X(Dcur),oy-h);g.stroke();lab(g,'your Δo',X(Dcur),oy-h-18,'#fde047',12);
+ $('xT').innerHTML=same?dn(n)+' has only one possible octahedral arrangement, so there is no crossover.':'For '+dn(n)+', low spin forms '+(lsE.pc-hsE.pc)+' extra pair'+(lsE.pc-hsE.pc>1?'s':'')+' and gains '+(hsE.coef-lsE.coef).toFixed(1)+' Δo of extra CFSE. The two energies are equal when '+(hsE.coef-lsE.coef).toFixed(1)+' Δo = '+(lsE.pc-hsE.pc)+' P, i.e. at <b>Δo = P</b>. At your Δo = '+fm2(Dcur)+': '+(eL(Dcur)<eH(Dcur)?'<b>low spin</b> is more stable.':'<b>high spin</b> is more stable.')});
+/* ---- section 4 table ---- */
+(function(){let h='<table><tr><th>n</th><th>High spin</th><th>E (all pairs)</th><th>E (extra pairs)</th><th>Low spin</th><th>E (all pairs)</th><th>E (extra pairs)</th></tr>';for(let n=1;n<=10;n++){const H=energy(n,'hs','o',1,0,'A'),L=energy(n,'ls','o',1,0,'A'),Hb=energy(n,'hs','o',1,0,'B'),Lb=energy(n,'ls','o',1,0,'B'),same=H.coef==L.coef&&H.pairs==L.pairs;const f=(c,p)=>(Math.abs(c)<1e-9?(p?'':'0'):c.toFixed(1)+' Δo')+(p?(Math.abs(c)<1e-9?'':' + ')+(p>1?p:'')+'P':'');const cf=r=>'t2g<sup>'+r.low+'</sup> eg<sup>'+r.high+'</sup>';h+='<tr><td><b>'+dn(n)+'</b></td><td>'+cf(H)+'</td><td>'+f(H.coef,H.pairs)+'</td><td>'+f(Hb.coef,Hb.pc)+'</td><td>'+(same?'same':cf(L))+'</td><td>'+(same?'–':f(L.coef,L.pairs))+'</td><td>'+(same?'–':f(Lb.coef,Lb.pc))+'</td></tr>'}$('tab').innerHTML=h+'</table>'})();
+/* ---- practice ---- */
+const QS=[['Q1 [Fe(H₂O)₆]²⁺ is octahedral d⁶ with Δo = 10,400 cm⁻¹ and P = 17,600 cm⁻¹. Calculate the energy of the high-spin and low-spin arrangements (count all pairs) and state which is formed.',['High spin t2g⁴eg²: CFSE = (−0.4×4 + 0.6×2)Δo = −0.4Δo = −4,160; 1 pair → +17,600; <b>E = +13,440 cm⁻¹</b>.','Low spin t2g⁶: CFSE = −2.4Δo = −24,960; 3 pairs → +52,800; <b>E = +27,840 cm⁻¹</b>.','High spin has the lower energy (also Δo &lt; P), so <b>high spin</b> is formed (4 unpaired electrons).']],
+['Q2 Repeat Q1 for [Fe(CN)₆]⁴⁻ (Δo = 33,000 cm⁻¹, same P).',['High spin: −0.4(33,000) + 17,600 = <b>+4,400 cm⁻¹</b>.','Low spin: −2.4(33,000) + 3(17,600) = −79,200 + 52,800 = <b>−26,400 cm⁻¹</b>.','Low spin is lower by 30,800 cm⁻¹ = 2(Δo − P), so <b>low spin</b> (no unpaired electrons).']],
+['Q3 Show that the difference between the two energies for d⁶ is 2(P − Δo) whichever way you count pairs.',['Using extra pairs only: high spin = −0.4Δo; low spin = −2.4Δo + 2P.','Low − high = −2Δo + 2P = 2(P − Δo).','Counting all pairs adds 1P to both (the pair already present in the free ion), so the difference is unchanged.']],
+['Q4 Why does an octahedral d⁸ complex have no high-spin/low-spin choice?',['The electrons fill t2g⁶ and then eg², one in each eg orbital, in both cases.','There is only one arrangement, so one CFSE: (−0.4×6 + 0.6×2)Δo = <b>−1.2Δo</b>.']],
+['Q5 Calculate the CFSE of a tetrahedral d⁷ ion (e⁴t2³) in terms of Δo.',['CFSE = (−0.6×4 + 0.4×3)Δt = −1.2Δt.','Δt = 4/9 Δo, so CFSE = −1.2 × 4/9 Δo = <b>−0.53Δo</b>.']],
+['Q6 Is there a formula that calculates pairing energy P from first principles for use in exam questions?',['No simple one: P is an <b>empirical parameter</b> from spectroscopy.','Theoretically P = Πc + Πe (Coulomb repulsion + loss of exchange energy); it is normally <b>given</b>.','Values for complexes are about 15–30% smaller than free-ion values.']]];
+const QW=$('qs');QS.forEach(q=>{const d=document.createElement('div');d.className='q';d.innerHTML='<b>'+q[0]+'</b><button class="alt">Show answer</button><div class="r"></div>';d.querySelector('button').onclick=()=>{d.querySelector('.r').innerHTML='<div class="res" style="background:#eff6ff">'+q[1].map(x=>'• '+x).join('<br>')+'</div>';d.querySelector('button').style.display='none'};QW.append(d)});
+const QZ=[['Strictly, CFSE contains…',['only the Δ terms (−0.4 and +0.6 Δo)','the pairing energy as well','the exchange energy only','the ligand field only'],0,'CFSE is the Δo term; add pairing energy to get the net stabilisation.'],['Low spin octahedral complexes form when…',['Δo > P','Δo < P','P = 0','the ion is tetrahedral'],0,'If it costs less to pair than to promote to eg, electrons pair.'],['Pairing energy P is…',['calculated from the oxidation state','an empirical parameter from spectra','the same as Δo','always zero'],1,'It is tabulated from atomic spectra.'],['The sixth d electron in high-spin octahedral d⁶ goes…',['into an eg orbital, unpaired','into a t2g orbital, pairing','into a tetrahedral orbital','nowhere'],1,'All five orbitals have one electron, so the sixth pairs in t2g.']];
+let qs=0,qa=0;QZ.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML='<b>'+(i+1)+'.</b> '+q[0]+'<br>'+q[1].map((o,k)=>'<button class="alt" data-k="'+k+'">'+'ABCD'[k]+'. '+o+'</button>').join('')+'<div class="r"></div>';d.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;const k=+b.dataset.k,ok=k==q[2];b.classList.add(ok?'good':'bad');if(!ok)d.querySelectorAll('button')[q[2]].classList.add('good');qa++;if(ok)qs++;d.querySelector('.r').innerHTML='<div class="res" style="background:'+(ok?'#dcfce7':'#fee2e2')+'">'+(ok?'✅ ':'❌ ')+q[3]+'</div>';$('qscore').textContent='Score: '+qs+' / '+qa+' (of '+QZ.length+')';if(qa==QZ.length&&qs==QZ.length)confetti()});$('quiz').append(d)});
+
+</script></body></html>
